@@ -5,6 +5,7 @@ type OrderResultProps = {
   createdOrder: CreatedOrder;
   orderDetails: OrderDetails | null;
   isUpdatingStatus: boolean;
+  updatingTo: OrderStatus | null;
   onUpdateStatus: (status: OrderStatus) => Promise<void>;
 };
 
@@ -12,6 +13,7 @@ export function OrderResult({
   createdOrder,
   orderDetails,
   isUpdatingStatus,
+  updatingTo,
   onUpdateStatus,
 }: OrderResultProps) {
   return (
@@ -31,7 +33,7 @@ export function OrderResult({
           onClick={() => onUpdateStatus("processed")}
           disabled={isUpdatingStatus}
         >
-          Сделать processed
+          {isUpdatingStatus && updatingTo === "processed" ? "Обновление..." : "Сделать processed"}
         </button>
         <button
           className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-400 bg-slate-700 px-4 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
@@ -39,7 +41,7 @@ export function OrderResult({
           onClick={() => onUpdateStatus("canceled")}
           disabled={isUpdatingStatus}
         >
-          Сделать canceled
+          {isUpdatingStatus && updatingTo === "canceled" ? "Обновление..." : "Сделать canceled"}
         </button>
       </div>
 

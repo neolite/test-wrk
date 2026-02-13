@@ -10,6 +10,7 @@ function App() {
   const [successMessage, setSuccessMessage] = useState<string>("");
   const [errorMessage, setErrorMessage] = useState<string>("");
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
+  const [updatingTo, setUpdatingTo] = useState<OrderStatus | null>(null);
 
   async function handleCreate(values: CreateOrderInput): Promise<boolean> {
     setErrorMessage("");
@@ -37,6 +38,7 @@ function App() {
     setErrorMessage("");
     setSuccessMessage("");
     setIsUpdatingStatus(true);
+    setUpdatingTo(status);
 
     try {
       const updated = await patchOrderStatus(createdOrder.id, status);
@@ -48,6 +50,7 @@ function App() {
       setErrorMessage(error instanceof Error ? error.message : "Не удалось обновить статус");
     } finally {
       setIsUpdatingStatus(false);
+      setUpdatingTo(null);
     }
   }
 
@@ -74,6 +77,7 @@ function App() {
             createdOrder={createdOrder}
             orderDetails={orderDetails}
             isUpdatingStatus={isUpdatingStatus}
+            updatingTo={updatingTo}
             onUpdateStatus={updateStatus}
           />
         )}
