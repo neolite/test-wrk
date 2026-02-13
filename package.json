@@ -6,8 +6,8 @@
     "dev": "pnpm -r dev",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
-     "db:gen": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:gen": "pnpm --filter api exec drizzle-kit generate --config drizzle.config.ts",
+    "db:migrate": "pnpm --filter api exec drizzle-kit migrate --config drizzle.config.ts"
   },
   "pnpm": {
     "overrides": {
