@@ -10,7 +10,7 @@ export type OrderDTO = {
   customer_email: string;
   status: DomainStatus;
   created_at: string;
-  items: Array<{ id: number; sku: string; qty: number }>;
+  items: Array<{ sku: string; qty: number }>;
 };
 
 async function getWith(db: NodePgDatabase<any>, id: number): Promise<OrderDTO> {
@@ -39,7 +39,7 @@ async function getWith(db: NodePgDatabase<any>, id: number): Promise<OrderDTO> {
     created_at: new Date(head.createdAt as any).toISOString(),
     items: rows
       .filter((r) => r.itemId != null)
-      .map((r) => ({ id: r.itemId!, sku: r.sku!, qty: r.qty! })),
+      .map((r) => ({ sku: r.sku!, qty: r.qty! })),
   };
 }
 

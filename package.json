@@ -3,7 +3,10 @@
   "private": true,
   "packageManager": "pnpm@10.18.1",
   "scripts": {
-    "dev": "pnpm -r dev",
+    "dev": "docker compose up -d db && pnpm --parallel --filter api --filter web dev",
+    "dev:apps": "pnpm --parallel --filter api --filter web dev",
+    "dev:db": "docker compose up -d db",
+    "dev:db:down": "docker compose stop db",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "db:gen": "pnpm --filter api exec drizzle-kit generate --config drizzle.config.ts",

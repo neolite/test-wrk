@@ -1,11 +1,18 @@
 export class AppError extends Error {
+  public readonly httpStatus: number;
+  public readonly error_code: number;
+  public readonly details?: unknown;
+
   constructor(
-    public readonly httpStatus: number,
-    public readonly error_code: number,
+    httpStatus: number,
+    error_code: number,
     message: string,
-    public readonly details?: unknown,
+    details?: unknown,
   ) {
     super(message);
+    this.httpStatus = httpStatus;
+    this.error_code = error_code;
+    this.details = details;
   }
 }
 
@@ -13,7 +20,7 @@ export function toErrorResponse(err: unknown) {
   if (err instanceof AppError) {
     return {
       status: err.httpStatus,
-      body: { ok: false, error_code: err.error_code, message: err.message, details: err.details },
+      body: { ok: false, error_code: err.error_code, message: err.message },
     };
   }
   return {
