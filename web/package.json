@@ -10,9 +10,12 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@hookform/resolvers": "^5.2.2",
+    "@orders/shared": "workspace:*",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "@orders/shared": "workspace:*"
+    "react-hook-form": "^7.71.1",
+    "zod": "^4.3.6"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",

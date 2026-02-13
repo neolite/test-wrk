@@ -1,35 +1,79 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState } from "react";
+import type { CreateOrderInput, OrderStatus } from "@orders/shared";
+import { createOrder, getOrderById, patchOrderStatus, type CreatedOrder, type OrderDetails } from "./api/ordersApi";
+import { OrderCreateForm } from "./components/OrderCreateForm";
+import { OrderResult } from "./components/OrderResult";
+import "./App.css";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [createdOrder, setCreatedOrder] = useState<CreatedOrder | null>(null);
+  const [orderDetails, setOrderDetails] = useState<OrderDetails | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string>("");
+  const [errorMessage, setErrorMessage] = useState<string>("");
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
+
+  async function handleCreate(values: CreateOrderInput): Promise<boolean> {
+    setErrorMessage("");
+    setSuccessMessage("");
+
+    try {
+      const created = await createOrder(values);
+
+      setCreatedOrder(created);
+
+      const details = await getOrderById(created.id);
+      setOrderDetails(details);
+
+      setSuccessMessage(`Заказ #${created.id} успешно создан.`);
+      return true;
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : "Не удалось создать заказ");
+      return false;
+    }
+  }
+
+  async function updateStatus(status: OrderStatus): Promise<void> {
+    if (!createdOrder) return;
+
+    setErrorMessage("");
+    setSuccessMessage("");
+    setIsUpdatingStatus(true);
+
+    try {
+      const updated = await patchOrderStatus(createdOrder.id, status);
+
+      setOrderDetails(updated);
+      setCreatedOrder({ id: updated.id, status: updated.status });
+      setSuccessMessage(`Статус заказа #${updated.id} обновлен на ${updated.status}.`);
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : "Не удалось обновить статус");
+    } finally {
+      setIsUpdatingStatus(false);
+    }
+  }
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    <main className="page">
+      <section className="panel">
+        <h1>Create order</h1>
+        <p className="subtle">Мини-форма для тестового задания: создание заказа и обновление статуса.</p>
+
+        <OrderCreateForm onCreate={handleCreate} />
+
+        {successMessage && <p className="message success">{successMessage}</p>}
+        {errorMessage && <p className="message error">{errorMessage}</p>}
+      </section>
+
+      {createdOrder && (
+        <OrderResult
+          createdOrder={createdOrder}
+          orderDetails={orderDetails}
+          isUpdatingStatus={isUpdatingStatus}
+          onUpdateStatus={updateStatus}
+        />
+      )}
+    </main>
+  );
 }
 
-export default App
+export default App;
