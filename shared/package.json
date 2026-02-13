@@ -1,16 +1,14 @@
 {
-  "name": "shared",
+  "name": "@orders/shared",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "private": true,
+  "type": "module",
   "packageManager": "pnpm@10.18.1",
   "dependencies": {
     "zod": "^4.3.6"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./errors": "./src/errors.ts"
   }
 }
