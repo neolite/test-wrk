@@ -3,7 +3,6 @@ import type { CreateOrderInput, OrderStatus } from "@orders/shared";
 import { createOrder, getOrderById, patchOrderStatus, type CreatedOrder, type OrderDetails } from "./api/ordersApi";
 import { OrderCreateForm } from "./components/OrderCreateForm";
 import { OrderResult } from "./components/OrderResult";
-import "./App.css";
 
 function App() {
   const [createdOrder, setCreatedOrder] = useState<CreatedOrder | null>(null);
@@ -53,25 +52,32 @@ function App() {
   }
 
   return (
-    <main className="page">
-      <section className="panel">
-        <h1>Create order</h1>
-        <p className="subtle">Мини-форма для тестового задания: создание заказа и обновление статуса.</p>
+    <main className="min-h-screen bg-[#d4d0c8] py-6">
+      <div className="mx-auto grid w-full max-w-4xl gap-3 px-4">
+        <section className="border border-[#808080] bg-[#efefef] p-4">
+          <OrderCreateForm onCreate={handleCreate} />
 
-        <OrderCreateForm onCreate={handleCreate} />
+          {successMessage && (
+            <p className="mt-3 border border-black bg-white px-2 py-1 text-sm text-black">
+              {successMessage}
+            </p>
+          )}
+          {errorMessage && (
+            <p className="mt-3 border border-black bg-white px-2 py-1 text-sm text-red-700">
+              {errorMessage}
+            </p>
+          )}
+        </section>
 
-        {successMessage && <p className="message success">{successMessage}</p>}
-        {errorMessage && <p className="message error">{errorMessage}</p>}
-      </section>
-
-      {createdOrder && (
-        <OrderResult
-          createdOrder={createdOrder}
-          orderDetails={orderDetails}
-          isUpdatingStatus={isUpdatingStatus}
-          onUpdateStatus={updateStatus}
-        />
-      )}
+        {createdOrder && (
+          <OrderResult
+            createdOrder={createdOrder}
+            orderDetails={orderDetails}
+            isUpdatingStatus={isUpdatingStatus}
+            onUpdateStatus={updateStatus}
+          />
+        )}
+      </div>
     </main>
   );
 }
