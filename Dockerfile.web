@@ -1,0 +1,18 @@
+FROM node:24-bookworm-slim AS build
+ENV PNPM_HOME="/pnpm"
+ENV PATH="$PNPM_HOME:$PATH"
+RUN corepack enable
+
+WORKDIR /repo
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY web/package.json web/package.json
+COPY shared/package.json shared/package.json
+RUN pnpm install --frozen-lockfile
+
+COPY web web
+COPY shared shared
+RUN pnpm -C web build
+
+FROM nginx:alpine
+COPY --from=build /repo/web/dist /usr/share/nginx/html
+EXPOSE 80

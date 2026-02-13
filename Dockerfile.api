@@ -1,0 +1,22 @@
+FROM node:24-bookworm-slim AS base
+ENV PNPM_HOME="/pnpm"
+ENV PATH="$PNPM_HOME:$PATH"
+RUN corepack enable
+
+WORKDIR /repo
+
+
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY api/package.json api/package.json
+COPY shared/package.json shared/package.json
+RUN pnpm install --frozen-lockfile
+
+
+COPY api api
+COPY shared shared
+
+RUN pnpm --filter api run build
+
+WORKDIR /repo/api
+EXPOSE 3000
+CMD ["node", "dist/index.js"]
